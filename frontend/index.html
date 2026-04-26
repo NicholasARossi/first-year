@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIRST YEAR</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@300;400&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #080808;
+    --text: #d8d4cc;
+    --dim: #555;
+    --rust: #8b2500;
+    --sienna: #b5450a;
+    --alex: #8b2500;
+    --morgan: #888;
+    --sam: #666;
+    --jordan: #555;
+    --dot: 8px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+    font-size: 18px;
+    line-height: 1.65;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .game {
+    width: 100%;
+    max-width: 1080px;
+    padding: 2rem 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 0 24px;
+    min-height: 100vh;
+  }
+
+  /* ── Header ─────────────────────────────────────── */
+
+  header {
+    grid-column: 1 / -1;
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  header h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 300;
+    font-size: 0.8rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: #777;
+  }
+
+  /* ── Portraits ──────────────────────────────────── */
+
+  .portraits {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #222;
+  }
+
+  .portrait-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .portrait-outer {
+    width: 130px;
+    height: 168px;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+    opacity: 0.3;
+    transition: opacity 1s ease;
+    background: #000;
+  }
+
+  .portrait-slot.active .portrait-outer {
+    opacity: 1;
+    animation: glow-pulse 3s ease-in-out infinite;
+  }
+
+  .portrait-halftone {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, var(--char-color) 40%, transparent 41%) 0 0 / var(--dot) var(--dot) space;
+    -webkit-mask-size: cover;
+    -webkit-mask-position: center top;
+    -webkit-mask-mode: luminance;
+    mask-size: cover;
+    mask-position: center top;
+    mask-mode: luminance;
+  }
+
+  .portrait-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #555;
+    transition: color 1s ease;
+  }
+
+  .portrait-slot.active .portrait-label {
+    color: var(--char-color);
+  }
+
+  .alex-shape { -webkit-mask-image: url('alex.png'); mask-image: url('alex.png'); }
+  .morgan-shape { -webkit-mask-image: url('morgan.png'); mask-image: url('morgan.png'); }
+  .sam-shape { -webkit-mask-image: url('sam.png'); mask-image: url('sam.png'); }
+  .jordan-shape { -webkit-mask-image: url('jordan.png'); mask-image: url('jordan.png'); }
+
+  /* ── Main column (narrative + input) ────────────── */
+
+  .main-col {
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .narrative {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.5rem 0;
+    font-size: 1.05rem;
+    min-height: 200px;
+    max-height: 62vh;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .narrative .dim {
+    color: #3a3a3a;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    line-height: 1.5;
+  }
+
+  .narrative .dim-italic {
+    color: #3a3a3a;
+    font-style: italic;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+  }
+
+  .input-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 0 0.5rem;
+    border-top: 1px solid #1a1a1a;
+  }
+
+  .input-bar .prompt {
+    font-family: 'JetBrains Mono', monospace;
+    color: #333;
+    font-size: 0.85rem;
+    user-select: none;
+  }
+
+  .input-bar input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 1.05rem;
+    caret-color: var(--text);
+  }
+
+  .input-bar input::placeholder {
+    color: #282828;
+    font-style: italic;
+  }
+
+  /* ── Sidebar ────────────────────────────────────── */
+
+  .sidebar {
+    grid-column: 2;
+    grid-row: 3 / 5;
+    background: #0c0c0c;
+    border-left: 1px solid #1a1a1a;
+    padding: 1rem 1.2rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: #555;
+    overflow-y: auto;
+    max-height: 68vh;
+  }
+
+  .sidebar-section {
+    margin-bottom: 1.4rem;
+  }
+
+  .sidebar-label {
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #444;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Drift & Tension bars */
+  .gauge {
+    margin-bottom: 0.6rem;
+  }
+
+  .gauge-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 3px;
+  }
+
+  .gauge-name {
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #555;
+  }
+
+  .gauge-value {
+    font-size: 0.6rem;
+    color: #888;
+  }
+
+  .gauge-track {
+    height: 6px;
+    background: #1a1a1a;
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .gauge-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s ease;
+    min-width: 0;
+  }
+
+  .gauge-ghost {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 2px;
+    background: rgba(255,255,255,0.15);
+    transition: left 0.8s ease;
+  }
+
+  .drift-fill { background: #666; }
+  .tension-fill { background: var(--rust); }
+
+  /* Charge chart */
+  .charge-chart {
+    width: 100%;
+    height: 110px;
+    margin: 4px 0;
+  }
+
+  .charge-chart svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Attractor list */
+  .attractor-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    padding: 4px 6px;
+    border-radius: 3px;
+    transition: background 0.3s;
+  }
+
+  .attractor-row.mandated {
+    background: rgba(139, 37, 0, 0.1);
+  }
+
+  .attractor-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #555;
+    flex-shrink: 0;
+  }
+
+  .attractor-row.mandated .attractor-dot {
+    background: var(--rust);
+    width: 7px;
+    height: 7px;
+    border-radius: 1px;
+    transform: rotate(45deg);
+  }
+
+  .attractor-label {
+    flex: 1;
+    font-size: 0.58rem;
+    color: #666;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 130px;
+  }
+
+  .attractor-charge-bar {
+    width: 50px;
+    height: 4px;
+    background: #1a1a1a;
+    border-radius: 2px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .attractor-charge-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: #555;
+    transition: width 0.6s ease, background 0.3s;
+  }
+
+  .attractor-row.mandated .attractor-charge-fill {
+    background: var(--rust);
+  }
+
+  .attractor-charge-num {
+    font-size: 0.55rem;
+    color: #555;
+    width: 16px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .attractor-row.mandated .attractor-charge-num {
+    color: var(--rust);
+  }
+
+  .mandate-badge {
+    font-size: 0.45rem;
+    color: var(--rust);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-left: 2px;
+  }
+
+  /* Turn counter */
+  .turn-counter {
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #333;
+    text-align: center;
+    padding-top: 0.8rem;
+    border-top: 1px solid #1a1a1a;
+  }
+
+  /* ── Status indicator ───────────────────────────── */
+
+  .status {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .status.connected { color: #4a7a5a; }
+  .status.disconnected { color: #633; }
+
+  /* ── Scrollbar ──────────────────────────────────── */
+
+  .narrative::-webkit-scrollbar,
+  .sidebar::-webkit-scrollbar { width: 3px; }
+  .narrative::-webkit-scrollbar-track,
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .narrative::-webkit-scrollbar-thumb,
+  .sidebar::-webkit-scrollbar-thumb { background: #1a1a1a; border-radius: 2px; }
+
+  /* ── Animations ─────────────────────────────────── */
+
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--dim);
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+    margin-left: 1px;
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.85; }
+  }
+
+  @keyframes cashout-flash {
+    0% { background: rgba(139,37,0,0.2); }
+    100% { background: transparent; }
+  }
+
+  .cashout-flash {
+    animation: cashout-flash 0.8s ease-out;
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <header>
+    <h1>first year</h1>
+  </header>
+
+  <div class="portraits">
+    <div class="portrait-slot" data-char="alex" style="--char-color: var(--alex)">
+      <div class="portrait-outer">
+        <div class="portrait-halftone alex-shape"></div>
+      </div>
+      <span class="portrait-label">Alex</span>
+    </div>
+
+    <div class="portrait-slot" data-char="morgan" style="--char-color: var(--morgan)">
+      <div class="portrait-outer">
+        <div class="portrait-halftone morgan-shape"></div>
+      </div>
+      <span class="portrait-label">Morgan</span>
+    </div>
+
+    <div class="portrait-slot" data-char="sam" style="--char-color: var(--sam)">
+      <div class="portrait-outer">
+        <div class="portrait-halftone sam-shape"></div>
+      </div>
+      <span class="portrait-label">Sam</span>
+    </div>
+
+    <div class="portrait-slot" data-char="jordan" style="--char-color: var(--jordan)">
+      <div class="portrait-outer">
+        <div class="portrait-halftone jordan-shape"></div>
+      </div>
+      <span class="portrait-label">Jordan</span>
+    </div>
+  </div>
+
+  <div class="main-col">
+    <div class="narrative" id="narrative"><span class="dim">waiting for game...</span></div>
+    <div class="input-bar">
+      <span class="prompt">&gt;</span>
+      <input type="text" id="player-input" placeholder="What do you do?" autofocus>
+    </div>
+  </div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Relationship State</div>
+      <div class="gauge" id="drift-gauge">
+        <div class="gauge-header">
+          <span class="gauge-name">Drift</span>
+          <span class="gauge-value" id="drift-value">—</span>
+        </div>
+        <div class="gauge-track">
+          <div class="gauge-fill drift-fill" id="drift-fill" style="width:0%"></div>
+          <div class="gauge-ghost" id="drift-ghost" style="left:0%"></div>
+        </div>
+      </div>
+      <div class="gauge" id="tension-gauge">
+        <div class="gauge-header">
+          <span class="gauge-name">Tension</span>
+          <span class="gauge-value" id="tension-value">—</span>
+        </div>
+        <div class="gauge-track">
+          <div class="gauge-fill tension-fill" id="tension-fill" style="width:0%"></div>
+          <div class="gauge-ghost" id="tension-ghost" style="left:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Charge Traces</div>
+      <div class="charge-chart" id="charge-chart"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Attractors</div>
+      <div id="attractor-list"></div>
+    </div>
+
+    <div class="turn-counter" id="turn-counter">—</div>
+  </aside>
+</div>
+
+<span class="status disconnected" id="status">disconnected</span>
+
+<script>
+const WS_URL = 'ws://localhost:3001';
+const CHARS = ['alex', 'morgan', 'sam', 'jordan'];
+const RUST = '#8b2500';
+const MANDATE_THRESHOLD = 8;
+
+const narrative = document.getElementById('narrative');
+const playerInput = document.getElementById('player-input');
+const statusEl = document.getElementById('status');
+
+let ws = null;
+let cursor = null;
+let activeTimers = {};
+
+// ── State history for charge chart ─────────────────────
+let stateHistory = [];  // array of {turn, attractors: [{label, charge, mandate}]}
+const MAX_HISTORY = 20;
+
+// ── ANSI parsing ───────────────────────────────────────
+
+let spanStack = [];
+
+function escHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function stripAnsi(text) {
+  return text.replace(/\x1b\[[0-9;]*m/g, '');
+}
+
+function parseChunk(raw) {
+  let html = '';
+  let plain = '';
+  let i = 0;
+
+  while (i < raw.length) {
+    if (raw[i] === '\x1b' && i + 1 < raw.length && raw[i + 1] === '[') {
+      let j = i + 2;
+      while (j < raw.length && raw[j] !== 'm') j++;
+      if (j < raw.length) {
+        const code = raw.substring(i + 2, j);
+        i = j + 1;
+        if (code === '0') {
+          while (spanStack.length) { html += '</span>'; spanStack.pop(); }
+        } else if (code === '2;3') {
+          html += '<span class="dim-italic">';
+          spanStack.push('dim-italic');
+        } else if (code === '2') {
+          html += '<span class="dim">';
+          spanStack.push('dim');
+        }
+        continue;
+      }
+    }
+    if (raw[i] === '\r') { i++; continue; }
+    if (raw[i] === '\n') { html += '\n'; plain += '\n'; i++; continue; }
+    html += escHtml(raw[i]);
+    plain += raw[i];
+    i++;
+  }
+
+  return { html, plain };
+}
+
+// ── Character detection ────────────────────────────────
+
+function detectChars(text) {
+  const found = [];
+  for (const c of CHARS) {
+    if (new RegExp('\\b' + c + '\\b', 'i').test(text)) found.push(c);
+  }
+  return found;
+}
+
+function activatePortrait(name) {
+  const slot = document.querySelector(`[data-char="${name}"]`);
+  if (!slot) return;
+  slot.classList.add('active');
+  if (activeTimers[name]) clearTimeout(activeTimers[name]);
+  activeTimers[name] = setTimeout(() => {
+    slot.classList.remove('active');
+    delete activeTimers[name];
+  }, 10000);
+}
+
+// ── State JSON parsing ─────────────────────────────────
+
+let stateJsonBuffer = '';
+
+function tryParseStateJson(text) {
+  stateJsonBuffer += text;
+
+  const sentinel = '<!--STATE:';
+  const idx = stateJsonBuffer.indexOf(sentinel);
+  if (idx === -1) {
+    if (stateJsonBuffer.length > 5000) stateJsonBuffer = stateJsonBuffer.slice(-2000);
+    return;
+  }
+
+  const endIdx = stateJsonBuffer.indexOf('-->', idx + sentinel.length);
+  if (endIdx === -1) return;
+
+  const jsonStr = stateJsonBuffer.substring(idx + sentinel.length, endIdx);
+  stateJsonBuffer = stateJsonBuffer.substring(endIdx + 3);
+
+  try {
+    const state = JSON.parse(jsonStr);
+    updateSidebar(state);
+  } catch (e) {
+    console.warn('Failed to parse state JSON:', e);
+  }
+}
+
+// ── Sidebar updates ────────────────────────────────────
+
+function updateSidebar(state) {
+  // Drift bar
+  const driftPct = (state.drift / 10) * 100;
+  const prevDriftPct = state.prev_drift != null ? (state.prev_drift / 10) * 100 : driftPct;
+  document.getElementById('drift-fill').style.width = driftPct + '%';
+  document.getElementById('drift-ghost').style.left = prevDriftPct + '%';
+  document.getElementById('drift-value').textContent = state.drift + '/10';
+
+  // Tension bar
+  const tensionPct = (state.tension / 10) * 100;
+  const prevTensionPct = state.prev_tension != null ? (state.prev_tension / 10) * 100 : tensionPct;
+  document.getElementById('tension-fill').style.width = tensionPct + '%';
+  document.getElementById('tension-ghost').style.left = prevTensionPct + '%';
+  document.getElementById('tension-value').textContent = state.tension + '/10';
+
+  // Store history
+  stateHistory.push({
+    turn: state.turn,
+    attractors: state.attractors || []
+  });
+  if (stateHistory.length > MAX_HISTORY) stateHistory.shift();
+
+  // Render charge chart
+  renderChargeChart();
+
+  // Render attractor list
+  renderAttractorList(state.attractors || []);
+
+  // Turn counter
+  document.getElementById('turn-counter').textContent = 'turn ' + state.turn;
+}
+
+function renderAttractorList(attractors) {
+  const container = document.getElementById('attractor-list');
+  container.innerHTML = '';
+
+  for (const att of attractors) {
+    const row = document.createElement('div');
+    row.className = 'attractor-row' + (att.mandate ? ' mandated' : '');
+
+    // Check for cashout (charge dropped significantly from previous turn)
+    if (stateHistory.length >= 2) {
+      const prev = stateHistory[stateHistory.length - 2];
+      const prevAtt = prev.attractors.find(a => a.label === att.label);
+      if (prevAtt && prevAtt.charge >= MANDATE_THRESHOLD && att.charge < MANDATE_THRESHOLD) {
+        row.classList.add('cashout-flash');
+      }
+    }
+
+    const dot = document.createElement('div');
+    dot.className = 'attractor-dot';
+
+    const label = document.createElement('span');
+    label.className = 'attractor-label';
+    label.textContent = att.label;
+    label.title = att.label;
+
+    const barOuter = document.createElement('div');
+    barOuter.className = 'attractor-charge-bar';
+    const barFill = document.createElement('div');
+    barFill.className = 'attractor-charge-fill';
+    barFill.style.width = (att.charge / 10) * 100 + '%';
+    barOuter.appendChild(barFill);
+
+    const num = document.createElement('span');
+    num.className = 'attractor-charge-num';
+    num.textContent = att.charge;
+
+    row.appendChild(dot);
+    row.appendChild(label);
+    row.appendChild(barOuter);
+    row.appendChild(num);
+
+    if (att.mandate) {
+      const badge = document.createElement('span');
+      badge.className = 'mandate-badge';
+      badge.textContent = '!';
+      row.appendChild(badge);
+    }
+
+    container.appendChild(row);
+  }
+}
+
+function renderChargeChart() {
+  const container = document.getElementById('charge-chart');
+  if (stateHistory.length < 1) return;
+
+  const w = container.clientWidth || 250;
+  const h = 110;
+  const pad = { top: 8, right: 8, bottom: 16, left: 20 };
+  const iw = w - pad.left - pad.right;
+  const ih = h - pad.top - pad.bottom;
+
+  // Collect all unique labels across history
+  const allLabels = new Set();
+  for (const s of stateHistory) {
+    for (const a of s.attractors) allLabels.add(a.label);
+  }
+  const labels = Array.from(allLabels);
+  const grays = ['#aaa', '#888', '#666', '#555', '#444'];
+
+  // X scale: turn indices
+  const turns = stateHistory.map(s => s.turn);
+  const xMin = turns[0];
+  const xMax = Math.max(turns[turns.length - 1], xMin + 1);
+  const xScale = (t) => pad.left + ((t - xMin) / (xMax - xMin)) * iw;
+  const yScale = (c) => pad.top + (1 - c / 10) * ih;
+
+  let svgHtml = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+
+  // Grid lines
+  for (let c = 0; c <= 10; c += 2) {
+    svgHtml += `<line x1="${pad.left}" x2="${w - pad.right}" y1="${yScale(c)}" y2="${yScale(c)}" stroke="#1a1a1a" stroke-width="0.5"/>`;
+  }
+
+  // Mandate threshold
+  svgHtml += `<line x1="${pad.left}" x2="${w - pad.right}" y1="${yScale(MANDATE_THRESHOLD)}" y2="${yScale(MANDATE_THRESHOLD)}" stroke="${RUST}" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>`;
+  svgHtml += `<text x="${w - pad.right + 2}" y="${yScale(MANDATE_THRESHOLD) + 3}" fill="${RUST}" font-size="7" font-family="'JetBrains Mono',monospace" opacity="0.6">8</text>`;
+
+  // Lines per attractor
+  labels.forEach((label, li) => {
+    const color = grays[li % grays.length];
+    const points = [];
+
+    for (const s of stateHistory) {
+      const att = s.attractors.find(a => a.label === label);
+      if (att) {
+        points.push({ x: xScale(s.turn), y: yScale(att.charge), mandate: att.mandate, charge: att.charge });
+      }
+    }
+
+    if (points.length < 2) return;
+
+    // Line
+    const pathD = points.map((p, i) => (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+    svgHtml += `<path d="${pathD}" fill="none" stroke="${color}" stroke-width="1.2" opacity="0.8"/>`;
+
+    // Mandate diamonds
+    for (const p of points) {
+      if (p.mandate) {
+        svgHtml += `<rect x="${p.x - 3}" y="${p.y - 3}" width="6" height="6" fill="${RUST}" transform="rotate(45,${p.x},${p.y})"/>`;
+      }
+    }
+  });
+
+  // X axis labels
+  for (const s of stateHistory) {
+    if (s.turn % 3 === 0 || stateHistory.length <= 5) {
+      svgHtml += `<text x="${xScale(s.turn)}" y="${h - 2}" text-anchor="middle" fill="#444" font-size="7" font-family="'JetBrains Mono',monospace">${s.turn}</text>`;
+    }
+  }
+
+  // Y axis
+  svgHtml += `<text x="${pad.left - 4}" y="${yScale(10) + 3}" text-anchor="end" fill="#444" font-size="7" font-family="'JetBrains Mono',monospace">10</text>`;
+  svgHtml += `<text x="${pad.left - 4}" y="${yScale(0) + 3}" text-anchor="end" fill="#444" font-size="7" font-family="'JetBrains Mono',monospace">0</text>`;
+
+  svgHtml += '</svg>';
+  container.innerHTML = svgHtml;
+}
+
+// ── Streaming cursor ───────────────────────────────────
+
+function ensureCursor() {
+  if (!cursor) {
+    cursor = document.createElement('span');
+    cursor.className = 'cursor';
+  }
+  narrative.appendChild(cursor);
+}
+
+function removeCursor() {
+  if (cursor && cursor.parentNode) cursor.remove();
+}
+
+// ── WebSocket ──────────────────────────────────────────
+
+function connect() {
+  ws = new WebSocket(WS_URL);
+
+  ws.onopen = () => {
+    statusEl.textContent = 'connected';
+    statusEl.className = 'status connected';
+  };
+
+  ws.onclose = () => {
+    statusEl.textContent = 'disconnected';
+    statusEl.className = 'status disconnected';
+    setTimeout(connect, 2000);
+  };
+
+  ws.onerror = () => {};
+
+  ws.onmessage = (event) => {
+    const msg = JSON.parse(event.data);
+    if (msg.type === 'output') handleOutput(msg.text);
+  };
+}
+
+let firstOutput = true;
+
+function handleOutput(raw) {
+  // Strip STATE sentinel from display
+  const plainForState = stripAnsi(raw);
+  tryParseStateJson(plainForState);
+
+  // Remove STATE line from visible output
+  let displayRaw = raw.replace(/\x1b\[2m<!--STATE:.*?-->\x1b\[0m\n?/g, '');
+
+  const { html, plain } = parseChunk(displayRaw);
+
+  removeCursor();
+
+  if (firstOutput) {
+    narrative.innerHTML = '';
+    firstOutput = false;
+  }
+
+  const frag = document.createElement('span');
+  frag.innerHTML = html;
+  narrative.appendChild(frag);
+
+  ensureCursor();
+  narrative.scrollTop = narrative.scrollHeight;
+
+  detectChars(plain).forEach(activatePortrait);
+}
+
+// ── Input ──────────────────────────────────────────────
+
+playerInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && ws && ws.readyState === WebSocket.OPEN) {
+    const text = playerInput.value;
+    if (text.trim()) {
+      ws.send(JSON.stringify({ type: 'input', text: text }));
+      playerInput.value = '';
+    }
+  }
+});
+
+// ── Init ───────────────────────────────────────────────
+
+connect();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+saves/
+backtest_results/
+backtest_fixtures/
