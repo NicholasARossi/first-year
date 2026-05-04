@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIRST YEAR — Redesign Mockup</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@300;400&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #f4f1eb;
+    --bg-panel: #eae6de;
+    --text: #2a2622;
+    --dim: #8a8478;
+    --dim-light: #6e685c;
+    --border: #d4cfc4;
+    --border-light: #ddd8ce;
+    --rust: #8b2500;
+    --sienna: #b5450a;
+    --alex: #8b2500;
+    --morgan: #6a6a6a;
+    --sam: #7a7a7a;
+    --jordan: #888;
+    --dot: 8px;
+    --log-bg: #ece8e0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'EB Garamond', Georgia, 'Times New Roman', serif;
+    font-size: 18px;
+    line-height: 1.65;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+
+  .game {
+    width: 100%;
+    max-width: 1200px;
+    padding: 1.5rem 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    grid-template-rows: auto auto auto 1fr auto;
+    gap: 0;
+    min-height: 100vh;
+  }
+
+  /* ── Header ─────────────────────────────────────── */
+
+  header {
+    grid-column: 1 / -1;
+    text-align: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  header h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 300;
+    font-size: 0.8rem;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: #8a8478;
+  }
+
+  /* ── Portraits ──────────────────────────────────── */
+
+  .portraits {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    margin-bottom: 1.2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .portrait-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .portrait-outer {
+    width: 110px;
+    height: 142px;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+    opacity: 0.25;
+    transition: opacity 1s ease;
+    background: #0a0a0a;
+  }
+
+  .portrait-slot.active .portrait-outer {
+    opacity: 1;
+    animation: glow-pulse 3s ease-in-out infinite;
+  }
+
+  .portrait-halftone {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, var(--char-color) 40%, transparent 41%) 0 0 / var(--dot) var(--dot) space;
+    -webkit-mask-size: cover;
+    -webkit-mask-position: center top;
+    -webkit-mask-mode: luminance;
+    mask-size: cover;
+    mask-position: center top;
+    mask-mode: luminance;
+  }
+
+  .portraits {
+    background: #0a0a0a;
+    border-radius: 4px;
+    padding-top: 1.2rem;
+    padding-bottom: 1.2rem;
+    margin-left: -1.5rem;
+    margin-right: -1.5rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  .portrait-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #666;
+    transition: color 1s ease;
+  }
+
+  .portrait-slot.active .portrait-label {
+    color: var(--char-color);
+  }
+
+  .alex-shape { -webkit-mask-image: url('alex.png'); mask-image: url('alex.png'); }
+  .morgan-shape { -webkit-mask-image: url('morgan.png'); mask-image: url('morgan.png'); }
+  .sam-shape { -webkit-mask-image: url('sam.png'); mask-image: url('sam.png'); }
+  .jordan-shape { -webkit-mask-image: url('jordan.png'); mask-image: url('jordan.png'); }
+
+  /* ── Attractor Visualization Panel ──────────────── */
+
+  .viz-panel {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    gap: 16px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 1rem;
+  }
+
+  .viz-chart {
+    min-height: 180px;
+  }
+
+  .viz-chart svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .viz-stats {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding-left: 16px;
+    border-left: 1px solid var(--border);
+  }
+
+  .stat-gauge {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .stat-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dim-light);
+  }
+
+  .stat-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: #4a4640;
+  }
+
+  .stat-track {
+    height: 6px;
+    background: #d4cfc4;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .stat-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s ease;
+  }
+
+  .stat-fill.drift { background: #8a8478; }
+  .stat-fill.tension { background: var(--rust); }
+
+  .stat-ghost {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 2px;
+    background: rgba(0,0,0,0.15);
+    transition: left 0.8s ease;
+  }
+
+  .stat-turn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dim);
+    text-align: center;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Attractor legend below chart */
+  .viz-legend {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem;
+    color: var(--dim);
+  }
+
+  .legend-line {
+    width: 16px;
+    height: 2px;
+    border-radius: 1px;
+  }
+
+  .legend-mandate {
+    width: 7px;
+    height: 7px;
+    background: var(--rust);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  /* ── Main content area ──────────────────────────── */
+
+  .main-col {
+    grid-column: 1;
+    grid-row: 4 / 6;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-right: 16px;
+  }
+
+  .narrative {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.8rem 0;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    min-height: 200px;
+    max-height: 50vh;
+    color: var(--text);
+  }
+
+  .narrative p {
+    margin-bottom: 1em;
+    text-indent: 0;
+  }
+
+  .narrative p + p {
+    text-indent: 1.5em;
+  }
+
+  .input-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 0 0.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .input-bar .prompt {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--dim);
+    font-size: 0.85rem;
+    user-select: none;
+  }
+
+  .input-bar input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 1.05rem;
+    caret-color: var(--text);
+  }
+
+  .input-bar input::placeholder {
+    color: #b5b0a5;
+    font-style: italic;
+  }
+
+  /* ── Log Panel (right sidebar) ──────────────────── */
+
+  .log-panel {
+    grid-column: 2;
+    grid-row: 4 / 6;
+    background: var(--log-bg);
+    border-left: 1px solid var(--border);
+    padding: 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    line-height: 1.6;
+    color: var(--dim);
+    overflow-y: auto;
+    max-height: calc(50vh + 80px);
+  }
+
+  .log-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .log-panel-title {
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dim-light);
+  }
+
+  .log-toggle {
+    font-size: 0.5rem;
+    color: var(--dim);
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    background: transparent;
+    padding: 2px 6px;
+    border-radius: 2px;
+    font-family: inherit;
+  }
+
+  .log-toggle:hover {
+    color: var(--dim-light);
+    border-color: #b0a898;
+  }
+
+  .log-entry {
+    margin-bottom: 0.7rem;
+    padding: 6px 8px;
+    background: #e4e0d8;
+    border-radius: 3px;
+    border-left: 2px solid transparent;
+  }
+
+  .log-entry .log-label {
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    display: block;
+  }
+
+  .log-entry .log-body {
+    color: #6e685c;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  /* Log entry category colors */
+  .log-entry.director {
+    border-left-color: #6a6a9a;
+  }
+  .log-entry.director .log-label {
+    color: #5a5a8a;
+  }
+
+  .log-entry.partner {
+    border-left-color: var(--rust);
+  }
+  .log-entry.partner .log-label {
+    color: var(--sienna);
+  }
+
+  .log-entry.thinking {
+    border-left-color: #4a7a4a;
+  }
+  .log-entry.thinking .log-label {
+    color: #3a6a3a;
+  }
+
+  .log-entry.cashout {
+    border-left-color: #9a7a2a;
+  }
+  .log-entry.cashout .log-label {
+    color: #7a6020;
+  }
+
+  .log-entry.compress {
+    border-left-color: #b0a898;
+  }
+  .log-entry.compress .log-label {
+    color: #8a8478;
+  }
+
+  /* ── Scrollbar ──────────────────────────────────── */
+
+  .narrative::-webkit-scrollbar,
+  .log-panel::-webkit-scrollbar { width: 3px; }
+  .narrative::-webkit-scrollbar-track,
+  .log-panel::-webkit-scrollbar-track { background: transparent; }
+  .narrative::-webkit-scrollbar-thumb,
+  .log-panel::-webkit-scrollbar-thumb { background: #c4bfb4; border-radius: 2px; }
+
+  /* ── Status indicator ───────────────────────────── */
+
+  .status {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .status.connected { color: #4a7a5a; }
+  .status.disconnected { color: #633; }
+
+  /* ── Animations ─────────────────────────────────── */
+
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    background: var(--dim);
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+    margin-left: 1px;
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.85; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <header>
+    <h1>first year</h1>
+  </header>
+
+  <div class="portraits">
+    <div class="portrait-slot active" data-char="alex" style="--char-color: var(--alex)">
+      <div class="portrait-outer">
+        <div class="portrait-halftone alex-shape"></div>
+      </div>
+      <span class="portrait-label">Alex</span>
+    </div>
+
+    <div class="portrait-slot" data-char="morgan" style="--char-color: var(--morgan)">
+      <div class="portrait-outer">
+        <div class="portrait-halftone morgan-shape"></div>
+      </div>
+      <span class="portrait-label">Morgan</span>
+    </div>
+
+    <div class="portrait-slot" data-char="sam" style="--char-color: var(--sam)">
+      <div class="portrait-outer">
+        <div class="portrait-halftone sam-shape"></div>
+      </div>
+      <span class="portrait-label">Sam</span>
+    </div>
+
+    <div class="portrait-slot" data-char="jordan" style="--char-color: var(--jordan)">
+      <div class="portrait-outer">
+        <div class="portrait-halftone jordan-shape"></div>
+      </div>
+      <span class="portrait-label">Jordan</span>
+    </div>
+  </div>
+
+  <!-- ── Attractor Visualization Panel ──────────────── -->
+  <div class="viz-panel">
+    <div class="viz-chart" id="charge-chart"></div>
+    <div class="viz-stats">
+      <div class="stat-gauge">
+        <div class="stat-header">
+          <span class="stat-name">Drift</span>
+          <span class="stat-value" id="drift-val">7/10</span>
+        </div>
+        <div class="stat-track">
+          <div class="stat-fill drift" style="width: 70%"></div>
+          <div class="stat-ghost" style="left: 60%"></div>
+        </div>
+      </div>
+      <div class="stat-gauge">
+        <div class="stat-header">
+          <span class="stat-name">Tension</span>
+          <span class="stat-value" id="tension-val">4/10</span>
+        </div>
+        <div class="stat-track">
+          <div class="stat-fill tension" style="width: 40%"></div>
+          <div class="stat-ghost" style="left: 30%"></div>
+        </div>
+      </div>
+      <div class="stat-turn">turn 6</div>
+    </div>
+    <div class="viz-legend" id="viz-legend"></div>
+  </div>
+
+  <!-- ── Narrative (clean game text only) ───────────── -->
+  <div class="main-col">
+    <div class="narrative" id="narrative">
+      <p>The TV is still on from last night. Some streaming algorithm has auto-played its way into a nature documentary — a narwhale gliding through Arctic water, soundless, because Alex muted it at some point before falling asleep. The blanket from the couch is folded on the armrest now, precise and square, which means Alex is already up.</p>
+
+      <p>You're standing in the kitchen doorway with your laptop bag still on your shoulder. You came out to get water. It's 7:14 AM and Alex is at the counter with both hands wrapped around a mug, phone face-down beside it, wearing the old university hoodie that's starting to pill at the cuffs. The coffee maker is still gurgling. There's only one mug out.</p>
+
+      <p>"I didn't hear you come in last night," Alex says, not looking up. The tone is conversational. Perfectly neutral. Which is how you know it isn't.</p>
+
+      <p>The kitchen smells like the good coffee — the Ethiopian stuff Alex orders online, the one that costs thirty-two dollars a bag. There's a cutting board on the counter with the remnants of something: shallot skins, a lemon squeezed dry. Alex cooked last night. You can see the clean plate in the drying rack. Singular.</p>
+
+      <p>Your phone buzzes in your pocket. You can see from the lock screen without pulling it out all the way: <strong>Morgan</strong>, a text. <em>"hair of the dog? brunch at lola's, 11"</em></p>
+
+      <p>Alex takes a sip. Sets the mug down. Finally looks at you.</p>
+
+      <p>"There's coffee if you want it," Alex says. "You'll have to grab a mug."</p>
+
+      <p>The morning light through the window above the sink is doing that thing where it makes everything look overexposed and slightly unreal. The boxes in the second bedroom are visible through the half-open door down the hall. One of them has KITCHEN — MISC written on it in Alex's handwriting. Six weeks.<span class="cursor"></span></p>
+    </div>
+    <div class="input-bar">
+      <span class="prompt">&gt;</span>
+      <input type="text" id="player-input" placeholder="What do you do?" autofocus>
+    </div>
+  </div>
+
+  <!-- ── Log Panel ──────────────────────────────────── -->
+  <aside class="log-panel" id="log-panel">
+    <div class="log-panel-header">
+      <span class="log-panel-title">Engine Log</span>
+      <button class="log-toggle" id="log-toggle">hide</button>
+    </div>
+
+    <div id="log-entries">
+      <div class="log-entry director">
+        <span class="log-label">director</span>
+        <div class="log-body">PICK ONE:
+1. Alex notices you glancing at your phone and asks, casually but precisely, "Is that Morgan again?" — forcing you to either lie, deflect, or explain why you've seen Morgan three times this week but haven't unpacked the kitchen boxes.
+2. Alex picks up the cutting board, says "I made that shallot pasta you like — there's leftovers in the fridge," and the quiet generosity of cooking for someone who never showed up lands harder than any accusation.
+3. Alex's face-down phone buzzes a second time and the screen lights up visibly enough to catch Sam's name and the preview "hey, still on for coffee this morning?"</div>
+      </div>
+
+      <div class="log-entry partner">
+        <span class="log-label">partner state</span>
+        <div class="log-body">drift: 7/10 (was 6)  tension: 4/10 (was 3)
+engagement: SURFACE
+attention: emotional withdrawal — avoidance pattern
+dynamics: distancing, guilt-avoidance
+attractor: isolation resentment (charge 8/10 MANDATED)
+attractor: career jealousy (charge 5/10)
+attractor: social replacement (charge 3/10)</div>
+      </div>
+
+      <div class="log-entry thinking">
+        <span class="log-label">thinking</span>
+        <div class="log-body">Drop in medias res. Something small but charged is happening. Let me create a tense domestic moment — the mug, the cooking evidence, the phone. Layer in the social triangle (Morgan) and the unfinished move (boxes). Don't resolve anything.</div>
+      </div>
+
+      <div class="log-entry director">
+        <span class="log-label">partner constraints</span>
+        <div class="log-body">drift 7/10, tension 4/10 × emotional withdrawal → injected</div>
+      </div>
+
+      <div class="log-entry cashout">
+        <span class="log-label">cashout</span>
+        <div class="log-body">isolation resentment: not yet cashed out — charge persists</div>
+      </div>
+
+      <div class="log-entry compress">
+        <span class="log-label">compressor</span>
+        <div class="log-body">collected — 4 recent turns, summary 1.2k chars</div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<span class="status connected" id="status">mockup</span>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script>
+// ── Sample data from blog post rollout ─────────────────
+
+const attractorTraces = {
+  "isolation resentment": [
+    {t:0,c:9,m:true},{t:1,c:3,m:false},{t:2,c:4,m:false},{t:3,c:6,m:false},
+    {t:4,c:7,m:false},{t:5,c:8,m:true},{t:6,c:3,m:false}
+  ],
+  "exclusion from Alex's life": [
+    {t:0,c:3,m:false},{t:1,c:5,m:false},{t:2,c:6,m:false},{t:3,c:10,m:true},
+    {t:4,c:3,m:false},{t:5,c:5,m:false},{t:6,c:6,m:false}
+  ],
+  "career jealousy": [
+    {t:0,c:6,m:false},{t:1,c:6,m:false},{t:2,c:6,m:false},{t:3,c:7,m:false},
+    {t:4,c:7,m:false},{t:5,c:7,m:false},{t:6,c:8,m:true}
+  ],
+  "social replacement (Sam)": [
+    {t:3,c:2,m:false},{t:4,c:4,m:false},{t:5,c:5,m:false},{t:6,c:5,m:false}
+  ]
+};
+
+const RUST = '#8b2500';
+const MANDATE_THRESHOLD = 8;
+const attColors = ['#4a4640', '#6e685c', '#8a8478', '#a09888'];
+
+// ── Render D3 charge chart ─────────────────────────────
+
+function renderChargeChart() {
+  const container = document.getElementById('charge-chart');
+  const rect = container.getBoundingClientRect();
+  const W = rect.width || 700;
+  const H = 180;
+  const margin = { top: 20, right: 12, bottom: 24, left: 36 };
+  const iw = W - margin.left - margin.right;
+  const ih = H - margin.top - margin.bottom;
+
+  const svg = d3.select(container).append('svg')
+    .attr('viewBox', `0 0 ${W} ${H}`)
+    .attr('preserveAspectRatio', 'xMidYMid meet');
+
+  const g = svg.append('g')
+    .attr('transform', `translate(${margin.left},${margin.top})`);
+
+  const x = d3.scaleLinear().domain([0, 6]).range([0, iw]);
+  const y = d3.scaleLinear().domain([0, 10]).range([ih, 0]);
+
+  // Grid lines
+  for (let c = 0; c <= 10; c += 2) {
+    g.append('line')
+      .attr('x1', 0).attr('x2', iw)
+      .attr('y1', y(c)).attr('y2', y(c))
+      .attr('stroke', '#d4cfc4').attr('stroke-width', 0.5);
+  }
+
+  // Mandate threshold
+  g.append('line')
+    .attr('x1', 0).attr('x2', iw)
+    .attr('y1', y(MANDATE_THRESHOLD)).attr('y2', y(MANDATE_THRESHOLD))
+    .attr('stroke', RUST).attr('stroke-width', 1)
+    .attr('stroke-dasharray', '5,3').attr('opacity', 0.6);
+
+  g.append('text')
+    .attr('x', iw + 4).attr('y', y(MANDATE_THRESHOLD) + 3)
+    .attr('fill', RUST).attr('font-size', 8)
+    .attr('font-family', "'JetBrains Mono', monospace")
+    .attr('opacity', 0.7)
+    .text('mandate');
+
+  // X axis
+  const xAxis = g.append('g')
+    .attr('transform', `translate(0,${ih})`)
+    .call(d3.axisBottom(x).ticks(7).tickFormat(d => d));
+  xAxis.selectAll('text').attr('fill', '#8a8478').attr('font-size', 8)
+    .attr('font-family', "'JetBrains Mono', monospace");
+  xAxis.selectAll('.domain').attr('stroke', '#c4bfb4');
+  xAxis.selectAll('.tick line').attr('stroke', '#c4bfb4');
+
+  // X label
+  svg.append('text')
+    .attr('x', W / 2).attr('y', H - 2)
+    .attr('text-anchor', 'middle')
+    .attr('fill', '#8a8478').attr('font-size', 8)
+    .attr('font-family', "'JetBrains Mono', monospace")
+    .text('turn');
+
+  // Y axis
+  const yAxis = g.append('g')
+    .call(d3.axisLeft(y).ticks(5).tickFormat(d => d));
+  yAxis.selectAll('text').attr('fill', '#8a8478').attr('font-size', 8)
+    .attr('font-family', "'JetBrains Mono', monospace");
+  yAxis.selectAll('.domain').attr('stroke', '#c4bfb4');
+  yAxis.selectAll('.tick line').attr('stroke', '#c4bfb4');
+
+  // Y label
+  svg.append('text')
+    .attr('transform', `rotate(-90)`)
+    .attr('x', -H / 2).attr('y', 10)
+    .attr('text-anchor', 'middle')
+    .attr('fill', '#8a8478').attr('font-size', 8)
+    .attr('font-family', "'JetBrains Mono', monospace")
+    .text('charge');
+
+  // Straight line generator — no smoothing, shows real sawtooth shape
+  const line = d3.line()
+    .x(d => x(d.t))
+    .y(d => y(d.c));
+
+  const keys = Object.keys(attractorTraces);
+
+  keys.forEach((key, i) => {
+    const trace = attractorTraces[key];
+    const color = attColors[i % attColors.length];
+    const last = trace[trace.length - 1];
+
+    // Subtle area fill under each line
+    const area = d3.area()
+      .x(d => x(d.t))
+      .y0(ih)
+      .y1(d => y(d.c));
+    g.append('path')
+      .datum(trace)
+      .attr('d', area)
+      .attr('fill', color)
+      .attr('opacity', 0.04);
+
+    // Line path
+    g.append('path')
+      .datum(trace)
+      .attr('d', line)
+      .attr('fill', 'none')
+      .attr('stroke', color)
+      .attr('stroke-width', 1.5)
+      .attr('opacity', 0.8);
+
+    // Small dots at each historical point
+    trace.forEach((pt, pi) => {
+      if (pt.m) {
+        // Mandate diamond
+        g.append('rect')
+          .attr('x', x(pt.t) - 4).attr('y', y(pt.c) - 4)
+          .attr('width', 8).attr('height', 8)
+          .attr('fill', RUST)
+          .attr('transform', `rotate(45,${x(pt.t)},${y(pt.c)})`);
+      } else if (pi === trace.length - 1) {
+        // Current point — larger, with value label
+        g.append('circle')
+          .attr('cx', x(pt.t)).attr('cy', y(pt.c))
+          .attr('r', 5)
+          .attr('fill', color)
+          .attr('stroke', 'var(--bg-panel)')
+          .attr('stroke-width', 2);
+        g.append('text')
+          .attr('x', x(pt.t)).attr('y', y(pt.c) - 10)
+          .attr('text-anchor', 'middle')
+          .attr('fill', color).attr('font-size', 9)
+          .attr('font-weight', 'bold')
+          .attr('font-family', "'JetBrains Mono', monospace")
+          .text(pt.c);
+      } else {
+        // History dot
+        g.append('circle')
+          .attr('cx', x(pt.t)).attr('cy', y(pt.c))
+          .attr('r', 2)
+          .attr('fill', color)
+          .attr('opacity', 0.5);
+      }
+    });
+  });
+
+  // Title
+  svg.append('text')
+    .attr('x', margin.left).attr('y', 12)
+    .attr('fill', '#6e685c').attr('font-size', 10)
+    .attr('font-family', "'JetBrains Mono', monospace")
+    .attr('font-weight', 300)
+    .attr('letter-spacing', '0.08em')
+    .text('ATTRACTOR CHARGES');
+
+  // Legend
+  const legend = document.getElementById('viz-legend');
+  keys.forEach((key, i) => {
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+
+    const line = document.createElement('div');
+    line.className = 'legend-line';
+    line.style.background = attColors[i % attColors.length];
+
+    const label = document.createElement('span');
+    label.textContent = key;
+
+    item.appendChild(line);
+    item.appendChild(label);
+    legend.appendChild(item);
+  });
+
+  // Mandate legend item
+  const mItem = document.createElement('div');
+  mItem.className = 'legend-item';
+  const mDiamond = document.createElement('div');
+  mDiamond.className = 'legend-mandate';
+  const mLabel = document.createElement('span');
+  mLabel.textContent = 'mandate event';
+  mItem.appendChild(mDiamond);
+  mItem.appendChild(mLabel);
+  legend.appendChild(mItem);
+}
+
+renderChargeChart();
+
+// ── Log toggle ─────────────────────────────────────────
+
+const logToggle = document.getElementById('log-toggle');
+const logEntries = document.getElementById('log-entries');
+let logVisible = true;
+
+logToggle.addEventListener('click', () => {
+  logVisible = !logVisible;
+  logEntries.style.display = logVisible ? 'block' : 'none';
+  logToggle.textContent = logVisible ? 'hide' : 'show';
+});
+</script>
+</body>
+</html>

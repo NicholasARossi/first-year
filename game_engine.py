@@ -24,6 +24,40 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from datetime import datetime
 
+
+def _emit_log(log_type: str, body: str) -> None:
+    """Emit a structured log sentinel for the web frontend."""
+    payload = json.dumps({"type": log_type, "body": body})
+    print(f"\033[2m<!--LOG:{payload}-->\033[0m", flush=True)
+
+
+def _emit_state(partner_agent, turn_number: int) -> None:
+    """Emit structured STATE sentinel for the web frontend from current partner agent state."""
+    if not partner_agent:
+        return
+    state = partner_agent.state if hasattr(partner_agent, 'state') else partner_agent._state if hasattr(partner_agent, '_state') else None
+    if not state:
+        return
+    drift = state.get('drift_level', 1)
+    tension = state.get('tension_level', 0)
+    prev_drift = state.get('prev_drift_level')
+    prev_tension = state.get('prev_tension_level')
+    engagement = state.get('engagement_depth', 'SURFACE')
+    attractors = state.get('attractors', [])
+    _state_json = {
+        "drift": drift,
+        "tension": tension,
+        "prev_drift": prev_drift,
+        "prev_tension": prev_tension,
+        "engagement": engagement,
+        "attractors": [
+            {"label": a.get("label", "?"), "charge": a.get("charge", 0), "mandate": a.get("mandate", False)}
+            for a in attractors
+        ],
+        "turn": turn_number,
+    }
+    print(f"\033[2m<!--STATE:{json.dumps(_state_json)}-->\033[0m", flush=True)
+
 REPO_ROOT = Path(__file__).resolve().parent
 SAVE_DIR = REPO_ROOT / "saves"
 
@@ -1084,6 +1118,7 @@ class _ThinkingTagParser:
         self.in_thinking = False
         self.response_parts: list[str] = []
         self._buf = ""
+        self._thinking_parts: list[str] = []
 
     def feed(self, text: str):
         self._buf += text
@@ -1093,9 +1128,14 @@ class _ThinkingTagParser:
         if not self._buf:
             return
         if self.in_thinking:
+            self._thinking_parts.append(self._buf)
             if self.show:
                 print(f"{DIM}{self._buf}{RESET}", end="", flush=True)
                 print(f"\n{DIM_ITALIC}[/thinking]{RESET}\n", flush=True)
+            _thinking_text = "".join(self._thinking_parts).strip()
+            if _thinking_text:
+                _emit_log("thinking", _thinking_text)
+            self._thinking_parts.clear()
         else:
             self.response_parts.append(self._buf)
             print(self._buf, end="", flush=True)
@@ -1113,10 +1153,17 @@ class _ThinkingTagParser:
                 before = self._buf[:idx]
                 self._buf = self._buf[idx + len(tag):]
                 if self.in_thinking:
+                    if before:
+                        self._thinking_parts.append(before)
                     if self.show and before:
                         print(f"{DIM}{before}{RESET}", end="", flush=True)
                     if self.show:
                         print(f"\n{DIM_ITALIC}[/thinking]{RESET}\n", flush=True)
+                    # Emit full thinking block as structured log
+                    _thinking_text = "".join(self._thinking_parts).strip()
+                    if _thinking_text:
+                        _emit_log("thinking", _thinking_text)
+                    self._thinking_parts.clear()
                     self.in_thinking = False
                 else:
                     if before:
@@ -1132,6 +1179,7 @@ class _ThinkingTagParser:
                 chunk = self._buf[:safe]
                 self._buf = self._buf[safe:]
                 if self.in_thinking:
+                    self._thinking_parts.append(chunk)
                     if self.show:
                         print(f"{DIM}{chunk}{RESET}", end="", flush=True)
                 else:
@@ -1472,6 +1520,7 @@ def run_game(config: ScenarioConfig):
             injection = injection[len(config.player_profile):]
             if not args.hide_director:
                 print(f"\n{DIM}[director] (template fallback \u2014 opening turn){injection}{RESET}")
+                _emit_log("director", f"(template fallback — opening turn){injection}")
 
         payload = build_conversation_payload(system_prompt, history,
                                              director_injection=injection,
@@ -1488,10 +1537,12 @@ def run_game(config: ScenarioConfig):
             if partner_agent:
                 partner_agent.kick_off(config.player_profile, response, turn_number, [])
                 print(f"{DIM}[partner agent: scoring...]{RESET}")
+                _emit_log("thinking", "partner agent: scoring opening turn...")
             if compressor:
                 compressor.kick_off(history, config.context_window, compressed_summary)
             if partner_agent:
                 partner_agent.flush()
+                _emit_state(partner_agent, turn_number)
             save_session(auto_save_path, history, turn_number,
                          compressed_summary,
                          pre_turn_compressed_summary=snapshot['compressed_summary'],
@@ -1614,8 +1665,9 @@ def run_game(config: ScenarioConfig):
             prev_summary = compressed_summary
             compressed_summary, history = compressor.collect(history, compressed_summary)
             if compressed_summary != prev_summary:
-                print(f"{DIM}[compressor: collected \u2014 {len(history)//2} recent turns, "
-                      f"summary {len(compressed_summary):,} chars]{RESET}")
+                _compress_msg = f"collected — {len(history)//2} recent turns, summary {len(compressed_summary):,} chars"
+                print(f"{DIM}[compressor: {_compress_msg}]{RESET}")
+                _emit_log("compress", _compress_msg)
 
         # ── Collect partner agent state before snapshot ─────────────
         partner_state = None
@@ -1660,6 +1712,20 @@ def run_game(config: ScenarioConfig):
                 }
                 print(f"{DIM}<!--STATE:{_json.dumps(_state_json)}-->{RESET}", flush=True)
 
+                # Emit partner state log for engine log sidebar
+                _partner_lines = [
+                    f"drift: {drift}/10{drift_delta}  tension: {tension}/10{tension_delta}",
+                    f"engagement: {engagement}",
+                    f"attention: {attn}",
+                ]
+                if dynamics:
+                    _partner_lines.append(f"dynamics: {', '.join(dynamics)}")
+                if attractors:
+                    for a in attractors:
+                        _m = " MANDATED" if a.get('mandate') else ""
+                        _partner_lines.append(f"attractor: {a.get('label', '?')} (charge {a.get('charge', '?')}/10{_m})")
+                _emit_log("partner", "\n".join(_partner_lines))
+
         # ── Snapshot state before turn ──────────────────────────────
         _erased_turn = None
         snapshot = {
@@ -1688,8 +1754,10 @@ def run_game(config: ScenarioConfig):
             if not args.hide_director:
                 if injection:
                     print(f"{DIM}[director]{injection}{RESET}")
+                    _emit_log("director", injection.strip())
                 else:
                     print(f"{DIM}[director: BREATHE]{RESET}")
+                    _emit_log("director", "BREATHE")
 
         # Anti-repetition on /retry
         if retry_previous_response:
@@ -1706,8 +1774,10 @@ def run_game(config: ScenarioConfig):
             if not args.hide_director:
                 attn = partner_state.get('attention_assessment', '') or ''
                 cat = attn.split('(')[0].split('\u2014')[0].strip()
-                print(f"{DIM}[partner constraints: drift {partner_state.get('drift_level', '?')}/10, "
-                      f"tension {partner_state.get('tension_level', 0)}/10 \u00d7 {cat} \u2192 injected]{RESET}")
+                _pc_msg = (f"drift {partner_state.get('drift_level', '?')}/10, "
+                           f"tension {partner_state.get('tension_level', 0)}/10 × {cat} → injected")
+                print(f"{DIM}[partner constraints: {_pc_msg}]{RESET}")
+                _emit_log("director", f"partner constraints: {_pc_msg}")
 
         # Build payload and stream
         payload = build_conversation_payload(system_prompt, history,
@@ -1734,13 +1804,18 @@ def run_game(config: ScenarioConfig):
                     if cashout:
                         partner_agent.set_cashout_result(cashout)
                         if not args.hide_director:
-                            print(f"{DIM}[cashout: {cashout.get('one_line_why', 'N/A')}]{RESET}")
+                            _cashout_msg = cashout.get('one_line_why', 'N/A')
+                            print(f"{DIM}[cashout: {_cashout_msg}]{RESET}")
+                            _cashed = cashout.get('cashed_out', [])
+                            _cashout_body = f"{', '.join(_cashed) if _cashed else 'none'} — {_cashout_msg}"
+                            _emit_log("cashout", _cashout_body)
 
             # Kick off partner agent
             if partner_agent:
                 recent_inputs = [m['content'] for m in reversed(history) if m['role'] == 'user'][:6]
                 partner_agent.kick_off(user_input, response, turn_number, recent_inputs)
                 print(f"{DIM}[partner agent: scoring...]{RESET}")
+                _emit_log("thinking", "partner agent: scoring...")
 
             # Kick off compression
             if compressor:
@@ -1749,6 +1824,7 @@ def run_game(config: ScenarioConfig):
             # Auto-save
             if partner_agent:
                 partner_agent.flush()
+                _emit_state(partner_agent, turn_number)
             save_session(auto_save_path, history, turn_number,
                          compressed_summary,
                          pre_turn_compressed_summary=snapshot['compressed_summary'],

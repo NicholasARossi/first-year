@@ -10,16 +10,21 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   :root {
-    --bg: #080808;
-    --text: #d8d4cc;
-    --dim: #555;
+    --bg: #f4f1eb;
+    --bg-panel: #eae6de;
+    --text: #2a2622;
+    --dim: #8a8478;
+    --dim-light: #6e685c;
+    --border: #d4cfc4;
+    --border-light: #ddd8ce;
     --rust: #8b2500;
     --sienna: #b5450a;
     --alex: #8b2500;
-    --morgan: #888;
-    --sam: #666;
+    --morgan: #3a3a3a;
+    --sam: #4a4a4a;
     --jordan: #555;
-    --dot: 8px;
+    --dot: 4px;
+    --log-bg: #ece8e0;
   }
 
   body {
@@ -35,23 +40,23 @@
 
   .game {
     width: 100%;
-    max-width: 1080px;
-    padding: 2rem 1.5rem;
+    max-width: 1200px;
+    padding: 1.5rem 1.5rem;
     display: grid;
-    grid-template-columns: 1fr 280px;
-    grid-template-rows: auto auto 1fr auto;
-    gap: 0 24px;
+    grid-template-columns: 1fr 260px;
+    grid-template-rows: auto auto auto 1fr auto;
+    gap: 0;
     min-height: 100vh;
   }
 
-  /* ── Header ─────────────────────────────────────── */
+  /* -- Header ------------------------------------------------ */
 
   header {
     grid-column: 1 / -1;
     text-align: center;
-    margin-bottom: 2.5rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid #1a1a1a;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border);
   }
 
   header h1 {
@@ -60,48 +65,49 @@
     font-size: 0.8rem;
     letter-spacing: 0.45em;
     text-transform: uppercase;
-    color: #777;
+    color: #8a8478;
   }
 
-  /* ── Portraits ──────────────────────────────────── */
+  /* -- Portraits --------------------------------------------- */
 
   .portraits {
     grid-column: 1 / -1;
     display: flex;
     justify-content: center;
     gap: 2.5rem;
-    margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid #222;
+    margin-bottom: 1.2rem;
+    padding-top: 1.2rem;
+    padding-bottom: 1.2rem;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    margin-left: -1.5rem;
+    margin-right: -1.5rem;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
   }
 
   .portrait-slot {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.5rem;
   }
 
   .portrait-outer {
-    width: 130px;
-    height: 168px;
+    width: 150px;
+    height: 194px;
     border-radius: 3px;
     overflow: hidden;
     position: relative;
-    opacity: 0.3;
-    transition: opacity 1s ease;
-    background: #000;
-  }
-
-  .portrait-slot.active .portrait-outer {
     opacity: 1;
-    animation: glow-pulse 3s ease-in-out infinite;
+    background: var(--char-color);
   }
 
   .portrait-halftone {
     width: 100%;
     height: 100%;
-    background: radial-gradient(circle, var(--char-color) 40%, transparent 41%) 0 0 / var(--dot) var(--dot) space;
+    background: radial-gradient(circle, var(--bg) 40%, transparent 41%) 0 0 / var(--dot) var(--dot) space;
     -webkit-mask-size: cover;
     -webkit-mask-position: center top;
     -webkit-mask-mode: luminance;
@@ -115,7 +121,7 @@
     font-size: 0.6rem;
     letter-spacing: 0.25em;
     text-transform: uppercase;
-    color: #555;
+    color: #a09888;
     transition: color 1s ease;
   }
 
@@ -128,35 +134,167 @@
   .sam-shape { -webkit-mask-image: url('sam.png'); mask-image: url('sam.png'); }
   .jordan-shape { -webkit-mask-image: url('jordan.png'); mask-image: url('jordan.png'); }
 
-  /* ── Main column (narrative + input) ────────────── */
+  /* -- Attractor Visualization Panel ------------------------- */
+
+  .viz-panel {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    gap: 16px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin-bottom: 1rem;
+  }
+
+  .viz-chart {
+    min-height: 180px;
+  }
+
+  .viz-chart svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .viz-stats {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding-left: 16px;
+    border-left: 1px solid var(--border);
+  }
+
+  .stat-gauge {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .stat-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dim-light);
+  }
+
+  .stat-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: #4a4640;
+  }
+
+  .stat-track {
+    height: 6px;
+    background: #d4cfc4;
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .stat-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.8s ease;
+  }
+
+  .stat-fill.drift { background: #8a8478; }
+  .stat-fill.tension { background: var(--rust); }
+
+  .stat-ghost {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 2px;
+    background: rgba(0,0,0,0.15);
+    transition: left 0.8s ease;
+  }
+
+  .stat-turn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--dim);
+    text-align: center;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Attractor legend below chart */
+  .viz-legend {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem;
+    color: var(--dim);
+  }
+
+  .legend-line {
+    width: 16px;
+    height: 2px;
+    border-radius: 1px;
+  }
+
+  .legend-mandate {
+    width: 7px;
+    height: 7px;
+    background: var(--rust);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  /* -- Main content area ------------------------------------- */
 
   .main-col {
     grid-column: 1;
+    grid-row: 4 / 6;
     display: flex;
     flex-direction: column;
     min-height: 0;
+    padding-right: 16px;
   }
 
   .narrative {
     flex: 1;
     overflow-y: auto;
-    padding: 0.5rem 0;
+    padding: 0.8rem 0;
     font-size: 1.05rem;
+    line-height: 1.75;
     min-height: 200px;
-    max-height: 62vh;
+    max-height: 50vh;
+    color: var(--text);
     white-space: pre-wrap;
     word-wrap: break-word;
   }
 
   .narrative .dim {
-    color: #3a3a3a;
+    color: #999;
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.72rem;
     line-height: 1.5;
   }
 
   .narrative .dim-italic {
-    color: #3a3a3a;
+    color: #999;
     font-style: italic;
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.72rem;
@@ -167,12 +305,12 @@
     align-items: center;
     gap: 0.75rem;
     padding: 1rem 0 0.5rem;
-    border-top: 1px solid #1a1a1a;
+    border-top: 1px solid var(--border);
   }
 
   .input-bar .prompt {
     font-family: 'JetBrains Mono', monospace;
-    color: #333;
+    color: var(--dim);
     font-size: 0.85rem;
     user-select: none;
   }
@@ -189,192 +327,128 @@
   }
 
   .input-bar input::placeholder {
-    color: #282828;
+    color: #b5b0a5;
     font-style: italic;
   }
 
-  /* ── Sidebar ────────────────────────────────────── */
+  /* -- Log Panel (right sidebar) ----------------------------- */
 
-  .sidebar {
+  .log-panel {
     grid-column: 2;
-    grid-row: 3 / 5;
-    background: #0c0c0c;
-    border-left: 1px solid #1a1a1a;
-    padding: 1rem 1.2rem;
+    grid-row: 4 / 6;
+    background: var(--log-bg);
+    border-left: 1px solid var(--border);
+    padding: 0.8rem;
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.65rem;
-    color: #555;
+    line-height: 1.6;
+    color: var(--dim);
     overflow-y: auto;
-    max-height: 68vh;
+    max-height: calc(50vh + 80px);
   }
 
-  .sidebar-section {
-    margin-bottom: 1.4rem;
-  }
-
-  .sidebar-label {
-    font-size: 0.55rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: #444;
-    margin-bottom: 0.5rem;
-  }
-
-  /* Drift & Tension bars */
-  .gauge {
-    margin-bottom: 0.6rem;
-  }
-
-  .gauge-header {
+  .log-panel-header {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 3px;
-  }
-
-  .gauge-name {
-    font-size: 0.55rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #555;
-  }
-
-  .gauge-value {
-    font-size: 0.6rem;
-    color: #888;
-  }
-
-  .gauge-track {
-    height: 6px;
-    background: #1a1a1a;
-    border-radius: 3px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .gauge-fill {
-    height: 100%;
-    border-radius: 3px;
-    transition: width 0.8s ease;
-    min-width: 0;
-  }
-
-  .gauge-ghost {
-    position: absolute;
-    top: 0;
-    height: 100%;
-    width: 2px;
-    background: rgba(255,255,255,0.15);
-    transition: left 0.8s ease;
-  }
-
-  .drift-fill { background: #666; }
-  .tension-fill { background: var(--rust); }
-
-  /* Charge chart */
-  .charge-chart {
-    width: 100%;
-    height: 110px;
-    margin: 4px 0;
-  }
-
-  .charge-chart svg {
-    width: 100%;
-    height: 100%;
-  }
-
-  /* Attractor list */
-  .attractor-row {
-    display: flex;
     align-items: center;
-    gap: 6px;
-    margin-bottom: 6px;
-    padding: 4px 6px;
-    border-radius: 3px;
-    transition: background 0.3s;
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
   }
 
-  .attractor-row.mandated {
-    background: rgba(139, 37, 0, 0.1);
-  }
-
-  .attractor-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #555;
-    flex-shrink: 0;
-  }
-
-  .attractor-row.mandated .attractor-dot {
-    background: var(--rust);
-    width: 7px;
-    height: 7px;
-    border-radius: 1px;
-    transform: rotate(45deg);
-  }
-
-  .attractor-label {
-    flex: 1;
-    font-size: 0.58rem;
-    color: #666;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 130px;
-  }
-
-  .attractor-charge-bar {
-    width: 50px;
-    height: 4px;
-    background: #1a1a1a;
-    border-radius: 2px;
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-
-  .attractor-charge-fill {
-    height: 100%;
-    border-radius: 2px;
-    background: #555;
-    transition: width 0.6s ease, background 0.3s;
-  }
-
-  .attractor-row.mandated .attractor-charge-fill {
-    background: var(--rust);
-  }
-
-  .attractor-charge-num {
-    font-size: 0.55rem;
-    color: #555;
-    width: 16px;
-    text-align: right;
-    flex-shrink: 0;
-  }
-
-  .attractor-row.mandated .attractor-charge-num {
-    color: var(--rust);
-  }
-
-  .mandate-badge {
-    font-size: 0.45rem;
-    color: var(--rust);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-left: 2px;
-  }
-
-  /* Turn counter */
-  .turn-counter {
+  .log-panel-title {
     font-size: 0.55rem;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: #333;
-    text-align: center;
-    padding-top: 0.8rem;
-    border-top: 1px solid #1a1a1a;
+    color: var(--dim-light);
   }
 
-  /* ── Status indicator ───────────────────────────── */
+  .log-toggle {
+    font-size: 0.5rem;
+    color: var(--dim);
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--border);
+    background: transparent;
+    padding: 2px 6px;
+    border-radius: 2px;
+    font-family: inherit;
+  }
+
+  .log-toggle:hover {
+    color: var(--dim-light);
+    border-color: #b0a898;
+  }
+
+  .log-entry {
+    margin-bottom: 0.7rem;
+    padding: 6px 8px;
+    background: #e4e0d8;
+    border-radius: 3px;
+    border-left: 2px solid transparent;
+  }
+
+  .log-entry .log-label {
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    display: block;
+  }
+
+  .log-entry .log-body {
+    color: #6e685c;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  /* Log entry category colors */
+  .log-entry.director {
+    border-left-color: #6a6a9a;
+  }
+  .log-entry.director .log-label {
+    color: #5a5a8a;
+  }
+
+  .log-entry.partner {
+    border-left-color: var(--rust);
+  }
+  .log-entry.partner .log-label {
+    color: var(--sienna);
+  }
+
+  .log-entry.thinking {
+    border-left-color: #4a7a4a;
+  }
+  .log-entry.thinking .log-label {
+    color: #3a6a3a;
+  }
+
+  .log-entry.cashout {
+    border-left-color: #9a7a2a;
+  }
+  .log-entry.cashout .log-label {
+    color: #7a6020;
+  }
+
+  .log-entry.compress {
+    border-left-color: #b0a898;
+  }
+  .log-entry.compress .log-label {
+    color: #8a8478;
+  }
+
+  /* -- Scrollbar --------------------------------------------- */
+
+  .narrative::-webkit-scrollbar,
+  .log-panel::-webkit-scrollbar { width: 3px; }
+  .narrative::-webkit-scrollbar-track,
+  .log-panel::-webkit-scrollbar-track { background: transparent; }
+  .narrative::-webkit-scrollbar-thumb,
+  .log-panel::-webkit-scrollbar-thumb { background: #c4bfb4; border-radius: 2px; }
+
+  /* -- Status indicator -------------------------------------- */
 
   .status {
     position: fixed;
@@ -389,16 +463,7 @@
   .status.connected { color: #4a7a5a; }
   .status.disconnected { color: #633; }
 
-  /* ── Scrollbar ──────────────────────────────────── */
-
-  .narrative::-webkit-scrollbar,
-  .sidebar::-webkit-scrollbar { width: 3px; }
-  .narrative::-webkit-scrollbar-track,
-  .sidebar::-webkit-scrollbar-track { background: transparent; }
-  .narrative::-webkit-scrollbar-thumb,
-  .sidebar::-webkit-scrollbar-thumb { background: #1a1a1a; border-radius: 2px; }
-
-  /* ── Animations ─────────────────────────────────── */
+  /* -- Animations -------------------------------------------- */
 
   @keyframes blink {
     0%, 49% { opacity: 1; }
@@ -418,15 +483,6 @@
   @keyframes glow-pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.85; }
-  }
-
-  @keyframes cashout-flash {
-    0% { background: rgba(139,37,0,0.2); }
-    100% { background: transparent; }
-  }
-
-  .cashout-flash {
-    animation: cashout-flash 0.8s ease-out;
   }
 </style>
 </head>
@@ -467,6 +523,36 @@
     </div>
   </div>
 
+  <!-- -- Attractor Visualization Panel ----------------------- -->
+  <div class="viz-panel">
+    <div class="viz-chart" id="charge-chart"></div>
+    <div class="viz-stats">
+      <div class="stat-gauge">
+        <div class="stat-header">
+          <span class="stat-name">Drift</span>
+          <span class="stat-value" id="drift-val">&mdash;</span>
+        </div>
+        <div class="stat-track">
+          <div class="stat-fill drift" id="drift-fill" style="width: 0%"></div>
+          <div class="stat-ghost" id="drift-ghost" style="left: 0%"></div>
+        </div>
+      </div>
+      <div class="stat-gauge">
+        <div class="stat-header">
+          <span class="stat-name">Tension</span>
+          <span class="stat-value" id="tension-val">&mdash;</span>
+        </div>
+        <div class="stat-track">
+          <div class="stat-fill tension" id="tension-fill" style="width: 0%"></div>
+          <div class="stat-ghost" id="tension-ghost" style="left: 0%"></div>
+        </div>
+      </div>
+      <div class="stat-turn" id="turn-counter">&mdash;</div>
+    </div>
+    <div class="viz-legend" id="viz-legend"></div>
+  </div>
+
+  <!-- -- Narrative (clean game text only) -------------------- -->
   <div class="main-col">
     <div class="narrative" id="narrative"><span class="dim">waiting for game...</span></div>
     <div class="input-bar">
@@ -475,49 +561,23 @@
     </div>
   </div>
 
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-section">
-      <div class="sidebar-label">Relationship State</div>
-      <div class="gauge" id="drift-gauge">
-        <div class="gauge-header">
-          <span class="gauge-name">Drift</span>
-          <span class="gauge-value" id="drift-value">—</span>
-        </div>
-        <div class="gauge-track">
-          <div class="gauge-fill drift-fill" id="drift-fill" style="width:0%"></div>
-          <div class="gauge-ghost" id="drift-ghost" style="left:0%"></div>
-        </div>
-      </div>
-      <div class="gauge" id="tension-gauge">
-        <div class="gauge-header">
-          <span class="gauge-name">Tension</span>
-          <span class="gauge-value" id="tension-value">—</span>
-        </div>
-        <div class="gauge-track">
-          <div class="gauge-fill tension-fill" id="tension-fill" style="width:0%"></div>
-          <div class="gauge-ghost" id="tension-ghost" style="left:0%"></div>
-        </div>
-      </div>
+  <!-- -- Log Panel ------------------------------------------- -->
+  <aside class="log-panel" id="log-panel">
+    <div class="log-panel-header">
+      <span class="log-panel-title">Engine Log</span>
+      <button class="log-toggle" id="log-toggle">hide</button>
     </div>
-
-    <div class="sidebar-section">
-      <div class="sidebar-label">Charge Traces</div>
-      <div class="charge-chart" id="charge-chart"></div>
-    </div>
-
-    <div class="sidebar-section">
-      <div class="sidebar-label">Attractors</div>
-      <div id="attractor-list"></div>
-    </div>
-
-    <div class="turn-counter" id="turn-counter">—</div>
+    <div id="log-entries"></div>
   </aside>
 </div>
 
 <span class="status disconnected" id="status">disconnected</span>
 
+<script src="https://d3js.org/d3.v7.min.js"></script>
 <script>
-const WS_URL = 'ws://localhost:3001';
+// Derive WS port: HTTP port + 1 (default 3000 -> 3001)
+const WS_PORT = parseInt(location.port || '3000', 10) + 1;
+const WS_URL = 'ws://localhost:' + WS_PORT;
 const CHARS = ['alex', 'morgan', 'sam', 'jordan'];
 const RUST = '#8b2500';
 const MANDATE_THRESHOLD = 8;
@@ -525,16 +585,20 @@ const MANDATE_THRESHOLD = 8;
 const narrative = document.getElementById('narrative');
 const playerInput = document.getElementById('player-input');
 const statusEl = document.getElementById('status');
+const logEntries = document.getElementById('log-entries');
 
 let ws = null;
 let cursor = null;
 let activeTimers = {};
 
-// ── State history for charge chart ─────────────────────
+// -- State history for charge chart ----------------------------
 let stateHistory = [];  // array of {turn, attractors: [{label, charge, mandate}]}
 const MAX_HISTORY = 20;
+const MAX_LOG_ENTRIES = 50;
 
-// ── ANSI parsing ───────────────────────────────────────
+const attColors = ['#8b2500', '#2a6496', '#4a7a4a', '#9a6b2a', '#6a4a8a'];
+
+// -- ANSI parsing ----------------------------------------------
 
 let spanStack = [];
 
@@ -580,7 +644,7 @@ function parseChunk(raw) {
   return { html, plain };
 }
 
-// ── Character detection ────────────────────────────────
+// -- Character detection ---------------------------------------
 
 function detectChars(text) {
   const found = [];
@@ -601,7 +665,7 @@ function activatePortrait(name) {
   }, 10000);
 }
 
-// ── State JSON parsing ─────────────────────────────────
+// -- State JSON parsing ----------------------------------------
 
 let stateJsonBuffer = '';
 
@@ -616,35 +680,104 @@ function tryParseStateJson(text) {
   }
 
   const endIdx = stateJsonBuffer.indexOf('-->', idx + sentinel.length);
-  if (endIdx === -1) return;
+  if (endIdx === -1) {
+    console.log('[STATE] found opening sentinel but no closing --> yet, buffer len:', stateJsonBuffer.length);
+    return;
+  }
 
   const jsonStr = stateJsonBuffer.substring(idx + sentinel.length, endIdx);
   stateJsonBuffer = stateJsonBuffer.substring(endIdx + 3);
 
+  console.log('[STATE] extracted JSON:', jsonStr.substring(0, 100) + '...');
   try {
     const state = JSON.parse(jsonStr);
-    updateSidebar(state);
+    console.log('[STATE] parsed OK, calling updateVizPanel:', state);
+    updateVizPanel(state);
   } catch (e) {
-    console.warn('Failed to parse state JSON:', e);
+    console.warn('[STATE] Failed to parse state JSON:', e, 'raw:', jsonStr);
   }
 }
 
-// ── Sidebar updates ────────────────────────────────────
+// -- Log JSON parsing ------------------------------------------
 
-function updateSidebar(state) {
+let logJsonBuffer = '';
+
+function tryParseLogJson(text) {
+  logJsonBuffer += text;
+
+  // Process all LOG sentinels in the buffer
+  while (true) {
+    const sentinel = '<!--LOG:';
+    const idx = logJsonBuffer.indexOf(sentinel);
+    if (idx === -1) {
+      if (logJsonBuffer.length > 5000) logJsonBuffer = logJsonBuffer.slice(-2000);
+      return;
+    }
+
+    const endIdx = logJsonBuffer.indexOf('-->', idx + sentinel.length);
+    if (endIdx === -1) return;
+
+    const jsonStr = logJsonBuffer.substring(idx + sentinel.length, endIdx);
+    logJsonBuffer = logJsonBuffer.substring(endIdx + 3);
+
+    try {
+      const log = JSON.parse(jsonStr);
+      addLogEntry(log.type, log.body);
+    } catch (e) {
+      console.warn('Failed to parse log JSON:', e);
+    }
+  }
+}
+
+// -- Engine Log ------------------------------------------------
+
+function addLogEntry(type, body) {
+  const entry = document.createElement('div');
+  entry.className = 'log-entry ' + type;
+
+  const label = document.createElement('span');
+  label.className = 'log-label';
+  const labelMap = {
+    director: 'director',
+    partner: 'partner state',
+    thinking: 'thinking',
+    cashout: 'cashout',
+    compress: 'compressor',
+  };
+  label.textContent = labelMap[type] || type;
+
+  const bodyEl = document.createElement('div');
+  bodyEl.className = 'log-body';
+  bodyEl.textContent = body;
+
+  entry.appendChild(label);
+  entry.appendChild(bodyEl);
+
+  // Prepend so newest is at top
+  logEntries.insertBefore(entry, logEntries.firstChild);
+
+  // Cap entries
+  while (logEntries.children.length > MAX_LOG_ENTRIES) {
+    logEntries.removeChild(logEntries.lastChild);
+  }
+}
+
+// -- Viz panel updates -----------------------------------------
+
+function updateVizPanel(state) {
   // Drift bar
   const driftPct = (state.drift / 10) * 100;
   const prevDriftPct = state.prev_drift != null ? (state.prev_drift / 10) * 100 : driftPct;
   document.getElementById('drift-fill').style.width = driftPct + '%';
   document.getElementById('drift-ghost').style.left = prevDriftPct + '%';
-  document.getElementById('drift-value').textContent = state.drift + '/10';
+  document.getElementById('drift-val').textContent = state.drift + '/10';
 
   // Tension bar
   const tensionPct = (state.tension / 10) * 100;
   const prevTensionPct = state.prev_tension != null ? (state.prev_tension / 10) * 100 : tensionPct;
   document.getElementById('tension-fill').style.width = tensionPct + '%';
   document.getElementById('tension-ghost').style.left = prevTensionPct + '%';
-  document.getElementById('tension-value').textContent = state.tension + '/10';
+  document.getElementById('tension-val').textContent = state.tension + '/10';
 
   // Store history
   stateHistory.push({
@@ -656,157 +789,229 @@ function updateSidebar(state) {
   // Render charge chart
   renderChargeChart();
 
-  // Render attractor list
-  renderAttractorList(state.attractors || []);
-
   // Turn counter
   document.getElementById('turn-counter').textContent = 'turn ' + state.turn;
 }
 
-function renderAttractorList(attractors) {
-  const container = document.getElementById('attractor-list');
-  container.innerHTML = '';
-
-  for (const att of attractors) {
-    const row = document.createElement('div');
-    row.className = 'attractor-row' + (att.mandate ? ' mandated' : '');
-
-    // Check for cashout (charge dropped significantly from previous turn)
-    if (stateHistory.length >= 2) {
-      const prev = stateHistory[stateHistory.length - 2];
-      const prevAtt = prev.attractors.find(a => a.label === att.label);
-      if (prevAtt && prevAtt.charge >= MANDATE_THRESHOLD && att.charge < MANDATE_THRESHOLD) {
-        row.classList.add('cashout-flash');
-      }
-    }
-
-    const dot = document.createElement('div');
-    dot.className = 'attractor-dot';
-
-    const label = document.createElement('span');
-    label.className = 'attractor-label';
-    label.textContent = att.label;
-    label.title = att.label;
-
-    const barOuter = document.createElement('div');
-    barOuter.className = 'attractor-charge-bar';
-    const barFill = document.createElement('div');
-    barFill.className = 'attractor-charge-fill';
-    barFill.style.width = (att.charge / 10) * 100 + '%';
-    barOuter.appendChild(barFill);
-
-    const num = document.createElement('span');
-    num.className = 'attractor-charge-num';
-    num.textContent = att.charge;
-
-    row.appendChild(dot);
-    row.appendChild(label);
-    row.appendChild(barOuter);
-    row.appendChild(num);
-
-    if (att.mandate) {
-      const badge = document.createElement('span');
-      badge.className = 'mandate-badge';
-      badge.textContent = '!';
-      row.appendChild(badge);
-    }
-
-    container.appendChild(row);
-  }
-}
+// -- D3 Charge Chart -------------------------------------------
 
 function renderChargeChart() {
   const container = document.getElementById('charge-chart');
   if (stateHistory.length < 1) return;
 
-  const w = container.clientWidth || 250;
-  const h = 110;
-  const pad = { top: 8, right: 8, bottom: 16, left: 20 };
-  const iw = w - pad.left - pad.right;
-  const ih = h - pad.top - pad.bottom;
+  // Clear previous
+  container.innerHTML = '';
+  const legendEl = document.getElementById('viz-legend');
+  legendEl.innerHTML = '';
 
-  // Collect all unique labels across history
+  const rect = container.getBoundingClientRect();
+  const W = rect.width || 700;
+  const H = 180;
+  const margin = { top: 20, right: 12, bottom: 24, left: 36 };
+  const iw = W - margin.left - margin.right;
+  const ih = H - margin.top - margin.bottom;
+
+  const svg = d3.select(container).append('svg')
+    .attr('viewBox', `0 0 ${W} ${H}`)
+    .attr('preserveAspectRatio', 'xMidYMid meet');
+
+  const g = svg.append('g')
+    .attr('transform', `translate(${margin.left},${margin.top})`);
+
+  // Collect all unique attractor labels across history
   const allLabels = new Set();
   for (const s of stateHistory) {
     for (const a of s.attractors) allLabels.add(a.label);
   }
   const labels = Array.from(allLabels);
-  const grays = ['#aaa', '#888', '#666', '#555', '#444'];
 
-  // X scale: turn indices
+  // Build traces: label -> [{t, c, m}]
+  const traces = {};
+  for (const label of labels) {
+    traces[label] = [];
+  }
+  for (const s of stateHistory) {
+    for (const a of s.attractors) {
+      traces[a.label].push({ t: s.turn, c: a.charge, m: a.mandate });
+    }
+  }
+
   const turns = stateHistory.map(s => s.turn);
   const xMin = turns[0];
   const xMax = Math.max(turns[turns.length - 1], xMin + 1);
-  const xScale = (t) => pad.left + ((t - xMin) / (xMax - xMin)) * iw;
-  const yScale = (c) => pad.top + (1 - c / 10) * ih;
 
-  let svgHtml = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+  const x = d3.scaleLinear().domain([xMin, xMax]).range([0, iw]);
+  const y = d3.scaleLinear().domain([0, 10]).range([ih, 0]);
 
   // Grid lines
   for (let c = 0; c <= 10; c += 2) {
-    svgHtml += `<line x1="${pad.left}" x2="${w - pad.right}" y1="${yScale(c)}" y2="${yScale(c)}" stroke="#1a1a1a" stroke-width="0.5"/>`;
+    g.append('line')
+      .attr('x1', 0).attr('x2', iw)
+      .attr('y1', y(c)).attr('y2', y(c))
+      .attr('stroke', '#d4cfc4').attr('stroke-width', 0.5);
   }
 
   // Mandate threshold
-  svgHtml += `<line x1="${pad.left}" x2="${w - pad.right}" y1="${yScale(MANDATE_THRESHOLD)}" y2="${yScale(MANDATE_THRESHOLD)}" stroke="${RUST}" stroke-width="0.8" stroke-dasharray="3,2" opacity="0.5"/>`;
-  svgHtml += `<text x="${w - pad.right + 2}" y="${yScale(MANDATE_THRESHOLD) + 3}" fill="${RUST}" font-size="7" font-family="'JetBrains Mono',monospace" opacity="0.6">8</text>`;
+  g.append('line')
+    .attr('x1', 0).attr('x2', iw)
+    .attr('y1', y(MANDATE_THRESHOLD)).attr('y2', y(MANDATE_THRESHOLD))
+    .attr('stroke', RUST).attr('stroke-width', 1)
+    .attr('stroke-dasharray', '5,3').attr('opacity', 0.6);
 
-  // Lines per attractor
-  labels.forEach((label, li) => {
-    const color = grays[li % grays.length];
-    const points = [];
+  g.append('text')
+    .attr('x', iw + 4).attr('y', y(MANDATE_THRESHOLD) + 3)
+    .attr('fill', RUST).attr('font-size', 8)
+    .attr('font-family', "'JetBrains Mono', monospace")
+    .attr('opacity', 0.7)
+    .text('mandate');
 
-    for (const s of stateHistory) {
-      const att = s.attractors.find(a => a.label === label);
-      if (att) {
-        points.push({ x: xScale(s.turn), y: yScale(att.charge), mandate: att.mandate, charge: att.charge });
-      }
-    }
+  // X axis
+  const xAxis = g.append('g')
+    .attr('transform', `translate(0,${ih})`)
+    .call(d3.axisBottom(x).ticks(Math.min(stateHistory.length, 7)).tickFormat(d => Math.round(d)));
+  xAxis.selectAll('text').attr('fill', '#8a8478').attr('font-size', 8)
+    .attr('font-family', "'JetBrains Mono', monospace");
+  xAxis.selectAll('.domain').attr('stroke', '#c4bfb4');
+  xAxis.selectAll('.tick line').attr('stroke', '#c4bfb4');
 
-    if (points.length < 2) return;
-
-    // Line
-    const pathD = points.map((p, i) => (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
-    svgHtml += `<path d="${pathD}" fill="none" stroke="${color}" stroke-width="1.2" opacity="0.8"/>`;
-
-    // Mandate diamonds
-    for (const p of points) {
-      if (p.mandate) {
-        svgHtml += `<rect x="${p.x - 3}" y="${p.y - 3}" width="6" height="6" fill="${RUST}" transform="rotate(45,${p.x},${p.y})"/>`;
-      }
-    }
-  });
-
-  // X axis labels
-  for (const s of stateHistory) {
-    if (s.turn % 3 === 0 || stateHistory.length <= 5) {
-      svgHtml += `<text x="${xScale(s.turn)}" y="${h - 2}" text-anchor="middle" fill="#444" font-size="7" font-family="'JetBrains Mono',monospace">${s.turn}</text>`;
-    }
-  }
+  // X label
+  svg.append('text')
+    .attr('x', W / 2).attr('y', H - 2)
+    .attr('text-anchor', 'middle')
+    .attr('fill', '#8a8478').attr('font-size', 8)
+    .attr('font-family', "'JetBrains Mono', monospace")
+    .text('turn');
 
   // Y axis
-  svgHtml += `<text x="${pad.left - 4}" y="${yScale(10) + 3}" text-anchor="end" fill="#444" font-size="7" font-family="'JetBrains Mono',monospace">10</text>`;
-  svgHtml += `<text x="${pad.left - 4}" y="${yScale(0) + 3}" text-anchor="end" fill="#444" font-size="7" font-family="'JetBrains Mono',monospace">0</text>`;
+  const yAxis = g.append('g')
+    .call(d3.axisLeft(y).ticks(5).tickFormat(d => d));
+  yAxis.selectAll('text').attr('fill', '#8a8478').attr('font-size', 8)
+    .attr('font-family', "'JetBrains Mono', monospace");
+  yAxis.selectAll('.domain').attr('stroke', '#c4bfb4');
+  yAxis.selectAll('.tick line').attr('stroke', '#c4bfb4');
 
-  svgHtml += '</svg>';
-  container.innerHTML = svgHtml;
-}
+  // Y label
+  svg.append('text')
+    .attr('transform', 'rotate(-90)')
+    .attr('x', -H / 2).attr('y', 10)
+    .attr('text-anchor', 'middle')
+    .attr('fill', '#8a8478').attr('font-size', 8)
+    .attr('font-family', "'JetBrains Mono', monospace")
+    .text('charge');
 
-// ── Streaming cursor ───────────────────────────────────
+  // Straight line generator
+  const line = d3.line()
+    .x(d => x(d.t))
+    .y(d => y(d.c));
 
-function ensureCursor() {
-  if (!cursor) {
-    cursor = document.createElement('span');
-    cursor.className = 'cursor';
+  labels.forEach((label, i) => {
+    const trace = traces[label];
+    if (trace.length < 1) return;
+    const color = attColors[i % attColors.length];
+
+    // Subtle area fill
+    if (trace.length >= 2) {
+      const area = d3.area()
+        .x(d => x(d.t))
+        .y0(ih)
+        .y1(d => y(d.c));
+      g.append('path')
+        .datum(trace)
+        .attr('d', area)
+        .attr('fill', color)
+        .attr('opacity', 0.04);
+
+      // Line path
+      g.append('path')
+        .datum(trace)
+        .attr('d', line)
+        .attr('fill', 'none')
+        .attr('stroke', color)
+        .attr('stroke-width', 1.5)
+        .attr('opacity', 0.8);
+    }
+
+    // Points
+    trace.forEach((pt, pi) => {
+      if (pt.m) {
+        // Mandate diamond
+        g.append('rect')
+          .attr('x', x(pt.t) - 4).attr('y', y(pt.c) - 4)
+          .attr('width', 8).attr('height', 8)
+          .attr('fill', RUST)
+          .attr('transform', `rotate(45,${x(pt.t)},${y(pt.c)})`);
+      } else if (pi === trace.length - 1) {
+        // Current point -- larger, with value label
+        g.append('circle')
+          .attr('cx', x(pt.t)).attr('cy', y(pt.c))
+          .attr('r', 5)
+          .attr('fill', color)
+          .attr('stroke', 'var(--bg-panel)')
+          .attr('stroke-width', 2);
+        g.append('text')
+          .attr('x', x(pt.t)).attr('y', y(pt.c) - 10)
+          .attr('text-anchor', 'middle')
+          .attr('fill', color).attr('font-size', 9)
+          .attr('font-weight', 'bold')
+          .attr('font-family', "'JetBrains Mono', monospace")
+          .text(pt.c);
+      } else {
+        // History dot
+        g.append('circle')
+          .attr('cx', x(pt.t)).attr('cy', y(pt.c))
+          .attr('r', 2)
+          .attr('fill', color)
+          .attr('opacity', 0.5);
+      }
+    });
+  });
+
+  // Title
+  svg.append('text')
+    .attr('x', margin.left).attr('y', 12)
+    .attr('fill', '#6e685c').attr('font-size', 10)
+    .attr('font-family', "'JetBrains Mono', monospace")
+    .attr('font-weight', 300)
+    .attr('letter-spacing', '0.08em')
+    .text('ATTRACTOR CHARGES');
+
+  // Legend
+  labels.forEach((label, i) => {
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+
+    const swatch = document.createElement('div');
+    swatch.className = 'legend-line';
+    swatch.style.background = attColors[i % attColors.length];
+
+    const text = document.createElement('span');
+    text.textContent = label;
+
+    item.appendChild(swatch);
+    item.appendChild(text);
+    legendEl.appendChild(item);
+  });
+
+  // Mandate legend item
+  if (labels.length > 0) {
+    const mItem = document.createElement('div');
+    mItem.className = 'legend-item';
+    const mDiamond = document.createElement('div');
+    mDiamond.className = 'legend-mandate';
+    const mLabel = document.createElement('span');
+    mLabel.textContent = 'mandate event';
+    mItem.appendChild(mDiamond);
+    mItem.appendChild(mLabel);
+    legendEl.appendChild(mItem);
   }
-  narrative.appendChild(cursor);
 }
 
-function removeCursor() {
-  if (cursor && cursor.parentNode) cursor.remove();
-}
+// -- Streaming cursor ------------------------------------------
 
-// ── WebSocket ──────────────────────────────────────────
+function ensureCursor() {}
+function removeCursor() {}
+
+// -- WebSocket -------------------------------------------------
 
 function connect() {
   ws = new WebSocket(WS_URL);
@@ -831,16 +1036,56 @@ function connect() {
 }
 
 let firstOutput = true;
+let displayBuffer = '';
 
 function handleOutput(raw) {
-  // Strip STATE sentinel from display
-  const plainForState = stripAnsi(raw);
-  tryParseStateJson(plainForState);
+  // Detect the terminal input prompt — means streaming is done, remove cursor
+  const plainRaw = stripAnsi(raw);
+  if (/\n> $|^> $|^>$/.test(plainRaw.trimStart())) {
+    removeCursor();
+  }
 
-  // Remove STATE line from visible output
-  let displayRaw = raw.replace(/\x1b\[2m<!--STATE:.*?-->\x1b\[0m\n?/g, '');
+  // Parse structured data from the ANSI stream
+  const plainForParsing = plainRaw;
+  tryParseStateJson(plainForParsing);
+  tryParseLogJson(plainForParsing);
 
-  const { html, plain } = parseChunk(displayRaw);
+  // Accumulate raw output for sentinel stripping
+  displayBuffer += raw;
+
+  // Strip complete STATE and LOG sentinels
+  displayBuffer = displayBuffer.replace(/\x1b\[2m<!--STATE:[\s\S]*?-->\x1b\[0m\n?/g, '');
+  displayBuffer = displayBuffer.replace(/\x1b\[2m<!--LOG:[\s\S]*?-->\x1b\[0m\n?/g, '');
+
+  // Strip the terminal input prompt — the web frontend has its own input bar
+  // Matches "\n> " anywhere, "> " at start, bare trailing "> ", and echoed player input
+  displayBuffer = displayBuffer.replace(/\n> /g, '\n');
+  displayBuffer = displayBuffer.replace(/^> /g, '');
+  displayBuffer = displayBuffer.replace(/> $/g, '');
+  displayBuffer = displayBuffer.replace(/^  > .*$/gm, '');
+  // Strip echoed player input (PTY echo: whatever user typed followed by \r\n)
+  displayBuffer = displayBuffer.replace(/\r\n/g, '\n');
+
+  // Check if buffer ends with a partial prompt ">" that might get "> " next chunk
+  // Hold it back
+  const partialPrompt = displayBuffer.match(/\n>$/);
+  if (partialPrompt) {
+    displayBuffer = displayBuffer.substring(0, partialPrompt.index + 1);
+  }
+
+  // Check if we have a partial sentinel at the end — hold it back
+  const partialMatch = displayBuffer.match(/\x1b\[2m<!--(?:STATE|LOG)(?:(?!-->)[\s\S])*$/);
+  let toRender = displayBuffer;
+  if (partialMatch) {
+    toRender = displayBuffer.substring(0, partialMatch.index);
+    displayBuffer = displayBuffer.substring(partialMatch.index);
+  } else {
+    displayBuffer = '';
+  }
+
+  if (!toRender) return;
+
+  const { html, plain } = parseChunk(toRender);
 
   removeCursor();
 
@@ -859,7 +1104,7 @@ function handleOutput(raw) {
   detectChars(plain).forEach(activatePortrait);
 }
 
-// ── Input ──────────────────────────────────────────────
+// -- Input -----------------------------------------------------
 
 playerInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && ws && ws.readyState === WebSocket.OPEN) {
@@ -871,7 +1116,18 @@ playerInput.addEventListener('keydown', (e) => {
   }
 });
 
-// ── Init ───────────────────────────────────────────────
+// -- Log toggle ------------------------------------------------
+
+const logToggle = document.getElementById('log-toggle');
+let logVisible = true;
+
+logToggle.addEventListener('click', () => {
+  logVisible = !logVisible;
+  logEntries.style.display = logVisible ? 'block' : 'none';
+  logToggle.textContent = logVisible ? 'hide' : 'show';
+});
+
+// -- Init ------------------------------------------------------
 
 connect();
 </script>

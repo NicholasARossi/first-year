@@ -149,23 +149,27 @@ def start_http(port: int):
 
 # ── Main ─────────────────────────────────────────────────────────────────
 
+HTTP_PORT = int(os.environ.get("HTTP_PORT", 3000))
+WS_PORT = int(os.environ.get("WS_PORT", 3001))
+
 
 async def main():
     game.start()
     asyncio.create_task(game.read_loop())
 
-    async with websockets.serve(ws_handler, "localhost", 3001):
+    async with websockets.serve(ws_handler, "localhost", WS_PORT):
         print()
         print("  FIRST YEAR — Web Frontend")
         print("  ─────────────────────────")
-        print("  Open http://localhost:3000")
+        print(f"  Open http://localhost:{HTTP_PORT}")
+        print(f"  WebSocket: ws://localhost:{WS_PORT}")
         print(f"  Game PID: {game.proc.pid}")
         print()
         await asyncio.Future()  # run forever
 
 
 if __name__ == "__main__":
-    threading.Thread(target=start_http, args=(3000,), daemon=True).start()
+    threading.Thread(target=start_http, args=(HTTP_PORT,), daemon=True).start()
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
